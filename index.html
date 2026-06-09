@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Integration Calculator</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .calculator-card {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 450px;
+        }
+        h2 {
+            margin-top: 0;
+            color: #2c3e50;
+            text-align: center;
+            font-size: 24px;
+        }
+        .form-group {
+            margin-bottom: 18px;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #4a5568;
+            font-size: 14px;
+        }
+        select, input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 16px;
+            transition: border-color 0.2s;
+        }
+        select:focus, input:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #2563eb;
+        }
+        .result-box {
+            margin-top: 25px;
+            padding: 15px;
+            background-color: #f8fafc;
+            border-left: 4px solid #3b82f6;
+            border-radius: 4px;
+        }
+        .result-title {
+            font-size: 14px;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+        .result-value {
+            font-size: 22px;
+            font-weight: bold;
+            color: #1e293b;
+        }
+        .math-text {
+            font-style: italic;
+            font-family: "Georgia", serif;
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator-card">
+    <h2>Definite Integral Calculator</h2>
+    
+    <div class="form-group">
+        <label for="functionSelect">Choose Function f(x):</label>
+        <select id="functionSelect">
+            <option value="x2">x² (Quadratic)</option>
+            <option value="x3">x³ (Cubic)</option>
+            <option value="sin">sin(x) (Trigonometric)</option>
+            <option value="exp">e^x (Exponential)</option>
+            <option value="linear">2x + 3 (Linear)</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="limitA">Lower Limit (a):</label>
+        <input type="number" id="limitA" value="0" step="any">
+    </div>
+
+    <div class="form-group">
+        <label for="limitB">Upper Limit (b):</label>
+        <input type="number" id="limitB" value="2" step="any">
+    </div>
+
+    <div class="form-group">
+        <label for="intervals">Subintervals (n) <span style="font-weight:normal; color:#64748b;">- higher is more accurate</span>:</label>
+        <input type="number" id="intervals" value="100" min="1" max="100000">
+    </div>
+
+    <button onclick="calculateIntegral()">Calculate Area</button>
+
+    <div class="result-box">
+        <div class="result-title">Approximate Integral Value</div>
+        <div class="result-value" id="output">0.0000</div>
+    </div>
+</div>
+
+<script>
+    // Define the available mathematical functions
+    const functions = {
+        x2: (x) => Math.pow(x, 2),
+        x3: (x) => Math.pow(x, 3),
+        sin: (x) => Math.sin(x),
+        exp: (x) => Math.exp(x),
+        linear: (x) => (2 * x) + 3
+    };
+
+    function calculateIntegral() {
+        // Grab inputs
+        const funcKey = document.getElementById('functionSelect').value;
+        const f = functions[funcKey];
+        const a = parseFloat(document.getElementById('limitA').value);
+        const b = parseFloat(document.getElementById('limitB').value);
+        const n = parseInt(document.getElementById('intervals').value);
+
+        // Validation checking
+        if (isNaN(a) || Alb === isNaN(b) || isNaN(n) || n <= 0) {
+            document.getElementById('output').innerText = "Invalid Input";
+            return;
+        }
+
+        if (a === b) {
+            document.getElementById('output').innerText = "0.0000";
+            return;
+        }
+
+        // Implementation of the Trapezoidal Rule:
+        // Area = (h / 2) * [f(a) + 2*f(x1) + 2*f(x2) + ... + f(b)]
+        const h = (b - a) / n;
+        let sum = 0.5 * (f(a) + f(b));
+
+        for (let i = 1; i < n; i++) {
+            let x = a + i * h;
+            sum += f(x);
+        }
+
+        let integralResult = sum * h;
+
+        // Clean up JavaScript floating point edge cases (e.g., very close to 0)
+        if (Math.abs(integralResult) < 1e-12) {
+            integralResult = 0;
+        }
+
+        // Display results rounded to 5 decimal places
+        document.getElementById('output').innerText = integralResult.toFixed(5);
+    }
+
+    // Run once on load to show initial state
+    window.onload = calculateIntegral;
+</script>
+
+</body>
+</html>
